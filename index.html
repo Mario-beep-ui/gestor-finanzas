@@ -3,32 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel de Deudas Corporativo</title>
+    <title>Panel de Deudas - Modo Educativo</title>
     <style>
         /* * ==========================================
-         * 🎨 VARIABLES & RESET (ESTILO CORPORATIVO/ERP)
+         * 🎨 VARIABLES & RESET (BASE)
          * ==========================================
          */
         :root {
-            /* Paleta de Colores Sobria y Profesional */
-            --primary: #2563EB; /* Azul Corporativo */
-            --primary-light: #BFDBFE; /* Fondo para hover/activos */
-            --background: #F8FAFC; /* Gris muy claro (Fondo de panel) */
+            --primary: #2563EB;
+            --primary-light: #BFDBFE;
+            --background: #F8FAFC;
             --surface: #FFFFFF;
-            --text-main: #1E293B; /* Azul Grisáceo Oscuro */
-            --text-light: #64748B; /* Gris medio para subtítulos */
+            --text-main: #1E293B;
+            --text-light: #64748B;
             --success: #10B981;
             --danger: #EF4444;
-            --border: #E2E8F0; /* Borde gris claro */
+            --warning: #F59E0B;
+            --border: #E2E8F0;
             
-            /* Sombras suaves y planas */
             --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.08);
             --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
             
-            /* Bordes y Transiciones */
             --radius-lg: 12px;
             --radius-sm: 8px;
             --transition: all 0.2s ease-in-out;
+
+            /* Variables Tutorial */
+            --tutorial-bg: #0F172A; /* Más oscuro para contraste ERP */
+            --tutorial-text: #F1F5F9;
+            --tutorial-width: 380px;
         }
 
         * {
@@ -43,14 +47,14 @@
             background-color: var(--background); 
             color: var(--text-main);
             min-height: 100vh;
-            display: flex;
+            display: flex; /* Layout normal (Flex) */
             overflow-x: hidden;
             font-size: 16px;
             line-height: 1.5;
         }
 
         /* * ==========================================
-         * 🧭 SIDEBAR / NAVEGACIÓN
+         * 🧭 SIDEBAR (NORMAL MODE)
          * ==========================================
          */
         .sidebar {
@@ -113,17 +117,8 @@
             box-shadow: var(--shadow-sm);
         }
         
-        .nav-btn.active:hover {
-            color: white; /* Evitar que el hover en el activo cambie el color del texto */
-        }
-
-        .nav-icon {
-            width: 18px;
-            height: 18px;
-            fill: currentColor;
-        }
-
-        /* Título de sección en sidebar */
+        .nav-btn.active:hover { color: white; }
+        .nav-icon { width: 18px; height: 18px; fill: currentColor; }
         .nav-section-title {
             text-transform: uppercase;
             font-size: 0.7rem;
@@ -136,11 +131,11 @@
         }
 
         /* * ==========================================
-         * 📱 MÓVIL / RESPONSIVE
+         * 📱 MOBILE HEADER
          * ==========================================
          */
         .mobile-header {
-            display: none;
+            display: none; /* Oculto en PC Normal */
             position: fixed;
             top: 0;
             left: 0;
@@ -159,18 +154,13 @@
             color: var(--primary);
             border: none;
             cursor: pointer;
-            width: 44px; /* Botones más grandes para touch */
+            width: 44px;
             height: 44px;
             display: flex;
             align-items: center;
             justify-content: center;
             border-radius: 50%;
             transition: var(--transition);
-        }
-        
-        .menu-btn:active {
-            background-color: var(--primary);
-            color: white;
         }
 
         .overlay {
@@ -186,37 +176,22 @@
             visibility: hidden;
             transition: opacity 0.3s ease-in-out;
         }
+        .overlay.active { opacity: 1; visibility: visible; }
 
-        .overlay.active {
-            opacity: 1;
-            visibility: visible;
-        }
-
-        @media (max-width: 768px) {
-            .sidebar {
-                transform: translateX(-100%);
-            }
-            .sidebar.active {
-                transform: translateX(0);
-                box-shadow: 4px 0 10px rgba(0,0,0,0.1);
-            }
-            .mobile-header {
-                display: flex;
-            }
-            main {
-                margin-left: 0 !important;
-                padding-top: 75px !important;
-                padding: 1rem !important;
-            }
+        @media (max-width: 1023px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.active { transform: translateX(0); box-shadow: 4px 0 10px rgba(0,0,0,0.1); }
+            .mobile-header { display: flex; }
+            main { margin-left: 0 !important; padding-top: 75px !important; padding: 1rem !important; padding-bottom: 120px !important; }
         }
 
         /* * ==========================================
-         * 🖥️ CONTENIDO PRINCIPAL
+         * 🖥️ MAIN CONTENT
          * ==========================================
          */
         main {
             flex: 1;
-            margin-left: 260px; /* Ajuste al ancho del sidebar */
+            margin-left: 260px; /* Margen para PC Normal */
             padding: 2rem;
             max-width: 1400px;
             width: 100%;
@@ -232,15 +207,8 @@
             padding-bottom: 0.5rem;
         }
 
-        /* Vistas (SPA Behavior) */
-        .view-section {
-            display: none;
-            animation: fadeIn 0.4s ease-out;
-        }
-        
-        .view-section.active {
-            display: block;
-        }
+        .view-section { display: none; animation: fadeIn 0.4s ease-out; }
+        .view-section.active { display: block; }
 
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(10px); }
@@ -248,7 +216,7 @@
         }
 
         /* * ==========================================
-         * 📦 COMPONENTES (CARDS, FORM, TABLAS)
+         * 📦 COMPONENTS
          * ==========================================
          */
         .card {
@@ -259,18 +227,9 @@
             border: 1px solid var(--border);
         }
 
-        .form-group {
-            margin-bottom: 1.5rem;
-        }
-
-        .form-label {
-            display: block;
-            margin-bottom: 0.4rem;
-            font-size: 0.9rem;
-            font-weight: 600;
-            color: var(--text-main);
-        }
-
+        .form-group { margin-bottom: 1.5rem; }
+        .form-label { display: block; margin-bottom: 0.4rem; font-size: 0.9rem; font-weight: 600; color: var(--text-main); }
+        
         .form-input, .form-select {
             width: 100%;
             padding: 12px 14px;
@@ -282,11 +241,7 @@
             outline: none;
             font-family: inherit;
         }
-
-        .form-input:focus, .form-select:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-        }
+        .form-input:focus, .form-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
 
         .btn {
             display: inline-flex;
@@ -301,328 +256,268 @@
             font-size: 1rem;
             gap: 8px;
         }
+        .btn-primary { background-color: var(--primary); color: white; width: 100%; }
+        .btn-primary:hover { background-color: #1D58D8; transform: translateY(-1px); }
 
-        .btn-primary {
-            background-color: var(--primary);
-            color: white;
-            box-shadow: var(--shadow-sm);
-            width: 100%;
-        }
+        /* Tables & Mobile Cards */
+        .table-container { overflow-x: auto; border-radius: var(--radius-lg); border: 1px solid var(--border); }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th { text-align: left; padding: 14px; background: #F1F5F9; color: var(--text-main); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; }
+        td { padding: 14px; border-bottom: 1px solid var(--border); color: var(--text-main); font-size: 0.95rem; }
+        tr:last-child td { border-bottom: none; }
 
-        .btn-primary:hover {
-            background-color: #1D58D8;
-            transform: translateY(-1px);
-        }
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+        .badge-active { background: #E0F2FE; color: #0284C7; }
+        .badge-paid { background: #D1FAE5; color: var(--success); }
+        .balance-highlight { font-weight: 700; color: var(--primary); font-size: 1.05rem; }
 
-        .btn-primary:active {
-            transform: translateY(0);
-        }
-
-        /* Estilos de Tabla */
-        .table-container {
-            overflow-x: auto;
-            border-radius: var(--radius-lg);
-            border: 1px solid var(--border);
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-        }
-
-        th {
-            text-align: left;
-            padding: 14px;
-            background: #F1F5F9; /* Gris muy claro para header */
-            color: var(--text-main);
-            font-weight: 600;
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        td {
-            padding: 14px;
-            border-bottom: 1px solid var(--border);
-            color: var(--text-main);
-            font-size: 0.95rem;
-        }
-
-        tr:last-child td {
-            border-bottom: none;
-        }
-
-        /* Estados y Badges */
-        .badge {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 700;
-        }
-
-        .badge-active { background: #E0F2FE; color: #0284C7; } /* Azul claro de alerta */
-        .badge-paid { background: #D1FAE5; color: var(--success); } /* Verde éxito */
-
-        .balance-highlight {
-            font-weight: 700;
-            color: var(--primary);
-            font-size: 1.05rem;
-        }
-
-        .btn-action {
-            width: 36px;
-            height: 36px;
-            border-radius: 6px;
-            border: none;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            margin-right: 4px;
-            transition: var(--transition);
-            opacity: 0.8;
-        }
-
+        .btn-action { width: 36px; height: 36px; border-radius: 6px; border: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition); opacity: 0.8; }
         .btn-action:hover { opacity: 1; transform: translateY(-1px); }
-
         .btn-delete { background: #FEE2E2; color: var(--danger); }
-        .btn-delete svg { width: 18px; height: 18px; }
 
+        @media (max-width: 768px) {
+            .table-container { border: none; background: transparent; }
+            table, thead, tbody, th, td, tr { display: block; width: 100%; }
+            thead { display: none; }
+            tr { background: var(--surface); border-radius: var(--radius-lg); margin-bottom: 1rem; padding: 1rem; box-shadow: var(--shadow-md); border: 1px solid var(--border); }
+            td { border: none; padding: 8px 0; text-align: right; position: relative; padding-left: 50%; }
+            td::before { content: attr(data-label); position: absolute; left: 0; width: 45%; font-weight: 600; text-align: left; }
+        }
 
         /* * ==========================================
-         * 📱 MOBILE-FIRST: CONVERSIÓN DE TABLA A CARDS
+         * 🎓 TUTORIAL MODE (BASE)
          * ==========================================
          */
-        @media (max-width: 768px) {
-            .table-container {
-                border: none;
-                background: transparent;
-                box-shadow: none;
+        
+        /* Banner superior */
+        .tutorial-banner {
+            display: none;
+            background: var(--warning);
+            color: #fff;
+            text-align: center;
+            padding: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 110;
+        }
+        body.tutorial-active .tutorial-banner { display: block; }
+        
+        /* Floating Card (Móvil Default) */
+        #tutorial-card {
+            display: none;
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 500px;
+            background: var(--tutorial-bg);
+            color: var(--tutorial-text);
+            padding: 1.5rem;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+            z-index: 200;
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translate(-50%, 100%); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+
+        .tutorial-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .tutorial-title { font-weight: 700; font-size: 1.1rem; color: #60A5FA; }
+        .tutorial-progress { font-size: 0.8rem; color: #94A3B8; }
+        .tutorial-text { line-height: 1.6; margin-bottom: 1.5rem; font-size: 0.95rem; }
+        
+        .tutorial-actions { display: flex; gap: 10px; justify-content: space-between; }
+        .btn-tutorial-next { background: #3B82F6; color: white; padding: 8px 16px; border-radius: 6px; border:none; cursor: pointer; font-weight: 600; }
+        .btn-tutorial-exit { background: transparent; border: 1px solid #EF4444; color: #EF4444; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; }
+
+        /* Highlight */
+        .tutorial-highlight {
+            position: relative;
+            z-index: 55;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.6) !important;
+            border-color: var(--primary) !important;
+            transition: all 0.3s;
+        }
+
+        .progress-container { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+        .progress-bar { height: 100%; background: var(--success); width: 0%; transition: width 0.3s; }
+
+        /* * ==========================================
+         * 🚀 MEJORA PC + TUTORIAL (CSS GRID LAYOUT)
+         * ==========================================
+         */
+        @media (min-width: 1024px) {
+            
+            /* 1. LAYOUT PRINCIPAL (Solo cuando el tutorial está activo) */
+            body.tutorial-active {
+                display: grid;
+                /* Columna 1: Contenido (auto-ajustable) | Columna 2: Panel Tutorial (Fijo) */
+                grid-template-columns: 1fr var(--tutorial-width);
+                grid-template-rows: 60px 1fr; /* Header | Contenido */
+                grid-template-areas: 
+                    "header panel"
+                    "content panel";
+                height: 100vh;
+                overflow: hidden; /* Evitar scroll en body, usar scroll interno */
             }
 
-            table, thead, tbody, th, td, tr {
-                display: block;
+            /* 2. HEADER TIPO HAMBURGUESA EN PC */
+            body.tutorial-active .mobile-header {
+                display: flex !important; /* Forzar mostrar header móvil en PC */
+                grid-area: header;
+                position: relative; /* Ya no fixed */
+                top: 0; 
                 width: 100%;
-            }
-
-            /* Ocultar encabezados de tabla de escritorio */
-            thead {
-                display: none;
-            }
-
-            /* Cada fila se convierte en una tarjeta */
-            tr {
                 background: var(--surface);
-                border-radius: var(--radius-lg);
-                margin-bottom: 1rem;
-                padding: 1rem;
-                box-shadow: var(--shadow-md);
-                border: 1px solid var(--border);
+                border-bottom: 1px solid var(--border);
+                box-shadow: none;
+                z-index: 60;
+                padding-left: 2rem; /* Alinear con contenido */
+            }
+            
+            /* Ocultar el logo del header móvil en PC para limpieza (opcional, lo dejo visible) */
+            body.tutorial-active .mobile-header .logo {
+                font-size: 1.1rem;
             }
 
-            td {
-                /* Asegurar que cada celda tome su propia línea */
-                border: none;
-                padding: 8px 0;
-                text-align: right;
-                position: relative;
-                padding-left: 50%; /* Espacio para la etiqueta */
-            }
-
-            td::before {
-                /* Generar la etiqueta del encabezado de columna */
-                content: attr(data-label);
-                position: absolute;
+            /* 3. SIDEBAR (COMPORTAMIENTO OFF-CANVAS) */
+            body.tutorial-active .sidebar {
+                position: fixed; /* Flotante sobre el contenido */
                 left: 0;
-                width: 45%;
-                padding-right: 10px;
-                white-space: nowrap;
-                text-align: left;
-                font-weight: 600;
-                color: var(--text-main);
-                font-size: 0.9rem;
+                top: 0;
+                height: 100vh;
+                transform: translateX(-100%); /* Oculto por defecto */
+                box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+                z-index: 1000;
             }
             
-            /* Ajuste específico para el saldo */
-            td:nth-of-type(3) .balance-highlight {
-                font-size: 1.15rem;
+            /* Cuando se activa la hamburguesa */
+            body.tutorial-active .sidebar.active {
+                transform: translateX(0);
+            }
+
+            /* 4. CONTENIDO PRINCIPAL (GRID AREA) */
+            body.tutorial-active main {
+                grid-area: content;
+                margin-left: 0 !important; /* Quitar margen del sidebar fijo normal */
+                padding: 2rem 3rem; /* Más aire */
+                height: 100%;
+                overflow-y: auto; /* Scroll independiente */
+                max-width: none; /* Ocupar todo el ancho disponible */
             }
             
-            /* Ajuste para el contenedor de acciones */
-            #debts-body td:last-of-type, #payments-body td:last-of-type {
-                text-align: center;
-                margin-top: 1rem;
-                padding-top: 1rem;
-                border-top: 1px solid var(--border);
+            /* Ajustar el banner de aviso */
+            body.tutorial-active .tutorial-banner {
+                position: absolute; /* Dentro del grid relative */
+                top: 60px; /* Debajo del header */
+                z-index: 50;
+            }
+
+            /* 5. PANEL DE TUTORIAL (TRANSFORMACIÓN DE CARD A SIDEBAR) */
+            body.tutorial-active #tutorial-card {
+                grid-area: panel;
+                display: flex !important;
+                flex-direction: column;
+                
+                /* Resetear estilos de card flotante */
+                position: relative;
+                bottom: auto;
+                left: auto;
+                transform: none;
+                width: 100%;
+                max-width: none;
+                height: 100vh;
+                
+                /* Estilos de Panel Lateral */
+                border-radius: 0;
+                border-left: 1px solid rgba(255,255,255,0.1);
+                background: var(--tutorial-bg);
+                padding: 3rem 2rem;
+                box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+                animation: slideInRight 0.5s ease-out;
+            }
+
+            /* Reorganizar contenido interno del panel */
+            body.tutorial-active .tutorial-header {
+                margin-top: 2rem;
+            }
+            
+            body.tutorial-active .tutorial-text {
+                flex-grow: 1; /* Empujar botones abajo */
+                font-size: 1.05rem;
+                color: #CBD5E1;
+            }
+            
+            body.tutorial-active .tutorial-actions {
+                flex-direction: column-reverse; /* Botón salir abajo */
+                gap: 1rem;
+            }
+            
+            body.tutorial-active .btn-tutorial-next {
+                padding: 12px;
+                font-size: 1rem;
             }
         }
 
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(100%); }
+            to { opacity: 1; transform: translateX(0); }
+        }
 
         /* * ==========================================
          * 🔔 TOAST & MODAL
          * ==========================================
          */
-        #toast-container {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            z-index: 100;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .toast {
-            background: white;
-            padding: 14px 18px;
-            border-radius: var(--radius-sm);
-            box-shadow: var(--shadow-md);
-            border-left: 4px solid var(--primary);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            animation: slideIn 0.3s ease-out forwards;
-            min-width: 250px;
-            font-size: 0.95rem;
-        }
-
+        #toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 300; display: flex; flex-direction: column; gap: 10px; }
+        .toast { background: white; padding: 14px 18px; border-radius: var(--radius-sm); box-shadow: var(--shadow-md); border-left: 4px solid var(--primary); display: flex; align-items: center; gap: 10px; animation: slideIn 0.3s ease-out forwards; min-width: 250px; }
         .toast.success { border-color: var(--success); }
         .toast.error { border-color: var(--danger); }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
 
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateX(100%); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-
-        /* MODAL ESTRUCTURA */
-        .modal-backdrop {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.4);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 90;
-            opacity: 0;
-            visibility: hidden;
-            transition: opacity 0.2s ease-out;
-        }
+        .modal-backdrop { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(4px); display: flex; justify-content: center; align-items: center; z-index: 400; opacity: 0; visibility: hidden; transition: opacity 0.2s ease-out; }
+        .modal-backdrop.active { opacity: 1; visibility: visible; }
+        .modal-content { background: var(--surface); border-radius: var(--radius-lg); padding: 2rem; width: 90%; max-width: 400px; box-shadow: var(--shadow-lg); transform: translateY(-50px); transition: transform 0.3s ease-out; }
+        .modal-backdrop.active .modal-content { transform: translateY(0); }
+        .modal-title { font-size: 1.2rem; font-weight: 700; color: var(--text-main); margin-bottom: 1rem; }
+        .modal-body { color: var(--text-light); margin-bottom: 1.5rem; }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; }
+        .btn-secondary { background: var(--border); color: var(--text-main); }
+        .btn-danger { background: var(--danger); color: white; }
         
-        .modal-backdrop.active {
-            opacity: 1;
-            visibility: visible;
-        }
-
-        .modal-content {
-            background: var(--surface);
-            border-radius: var(--radius-lg);
-            padding: 2rem;
-            width: 90%;
-            max-width: 400px;
-            box-shadow: var(--shadow-lg);
-            transform: translateY(-50px);
-            transition: transform 0.3s ease-out;
-        }
-
-        .modal-backdrop.active .modal-content {
-            transform: translateY(0);
-        }
-
-        .modal-title {
-            font-size: 1.2rem;
-            font-weight: 700;
-            color: var(--danger);
-            margin-bottom: 1rem;
-        }
-
-        .modal-body {
-            color: var(--text-light);
-            margin-bottom: 1.5rem;
-        }
-
-        .modal-footer {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-        }
-        
-        .btn-secondary {
-            background: var(--border);
-            color: var(--text-main);
-            width: auto;
-        }
-        .btn-secondary:hover {
-            background: #CCD7E2;
-        }
-        .btn-danger {
-            background: var(--danger);
-            color: white;
-            width: auto;
-        }
-        .btn-danger:hover {
-            background: #C53030;
-        }
-
-        /* Estados vacíos */
-        .empty-state {
-            text-align: center;
-            padding: 3rem 1rem;
-            color: var(--text-light);
-            background: var(--surface);
-            border-radius: var(--radius-lg);
-            margin-top: 1rem;
-            border: 1px dashed var(--border);
-        }
-        .empty-state p {
-            font-size: 1rem;
-            font-weight: 500;
-        }
-        .empty-icon {
-            width: 48px;
-            height: 48px;
-            margin-bottom: 0.5rem;
-            opacity: 0.2;
-            color: var(--text-light);
-        }
+        .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text-light); background: var(--surface); border-radius: var(--radius-lg); margin-top: 1rem; border: 1px dashed var(--border); }
+        .empty-icon { width: 48px; height: 48px; margin-bottom: 0.5rem; opacity: 0.2; }
 
     </style>
 </head>
 <body>
 
-    <!-- 📱 Header Móvil -->
+    <!-- 🎓 Tutorial Banner -->
+    <div class="tutorial-banner">
+        MODO TUTORIAL (SANDBOX) - Datos temporales
+    </div>
+
+    <!-- 📱 Header Móvil (Y PC Tutorial) -->
     <header class="mobile-header">
-        <div class="logo">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="5" width="20" height="14" rx="2" />
-                <line x1="2" y1="10" x2="22" y2="10" />
-            </svg>
-            Panel
-        </div>
+        <div class="logo">Panel</div>
         <button class="menu-btn" onclick="toggleSidebar()">
-            <!-- Icono Hamburguesa SVG -->
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="3" y1="12" x2="21" y2="12"></line>
-                <line x1="3" y1="6" x2="21" y2="6"></line>
-                <line x1="3" y1="18" x2="21" y2="18"></line>
-            </svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
         </button>
     </header>
 
-    <!-- Overlay para móvil -->
     <div class="overlay" onclick="toggleSidebar()"></div>
 
     <!-- 🧭 Sidebar -->
     <nav class="sidebar" id="sidebar">
         <div class="logo">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="5" width="20" height="14" rx="2" />
-                <line x1="2" y1="10" x2="22" y2="10" />
-            </svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2" /><line x1="2" y1="10" x2="22" y2="10" /></svg>
             Admin Deudas
         </div>
 
@@ -630,20 +525,30 @@
         <ul class="nav-links">
             <li>
                 <button class="nav-btn active" onclick="showView('register')" id="nav-register">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
                     Registrar Deuda
                 </button>
             </li>
             <li>
                 <button class="nav-btn" onclick="showView('history')" id="nav-history">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                    Historial de Deudas
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    Historial
                 </button>
             </li>
             <li>
                 <button class="nav-btn" onclick="showView('payments')" id="nav-payments">
-                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/><line x1="7" y1="15" x2="9" y2="15"/></svg>
-                    Registro de Pagos
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                    Pagos
+                </button>
+            </li>
+        </ul>
+
+        <div class="nav-section-title">AYUDA</div>
+        <ul class="nav-links">
+            <li>
+                <button class="nav-btn" onclick="openTutorialPrompt()">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    ¿Cómo funciona?
                 </button>
             </li>
         </ul>
@@ -652,403 +557,376 @@
     <!-- 🖥️ Contenido Principal -->
     <main>
 
-        <!-- 🅰️ VISTA: REGISTRAR DEUDA -->
+        <!-- 🅰️ VISTA: REGISTRAR -->
         <section id="view-register" class="view-section active">
-            <h1 class="page-title">Módulo de Registro de Obligaciones</h1>
-            <div class="card" style="max-width: 600px;">
+            <h1 class="page-title">Registrar Obligación</h1>
+            <div class="card" id="card-register-form" style="max-width: 600px;">
                 <form id="form-debt">
                     <div class="form-group">
-                        <label class="form-label">Concepto / Acreedor</label>
-                        <input type="text" id="debt-concept" class="form-input" placeholder="Ej. Préstamo Hipotecario, Proveedor Z" required>
+                        <label class="form-label">Concepto</label>
+                        <input type="text" id="debt-concept" class="form-input" placeholder="Ej. Tarjeta de Crédito" required>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Monto Principal (USD)</label>
+                        <label class="form-label">Monto (USD)</label>
                         <input type="number" id="debt-amount" class="form-input" placeholder="0.00" min="0.01" step="0.01" required>
                     </div>
-                    <button type="submit" class="btn btn-primary">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-                        Confirmar Registro
-                    </button>
+                    <button type="submit" class="btn btn-primary" id="btn-save-debt">Registrar</button>
                 </form>
             </div>
         </section>
 
         <!-- 🅱️ VISTA: HISTORIAL -->
         <section id="view-history" class="view-section">
-            <h1 class="page-title">Historial y Saldos Pendientes</h1>
-            <div class="table-container">
+            <h1 class="page-title">Historial de Saldos</h1>
+            <div class="table-container" id="table-history-container">
                 <table id="table-debts">
                     <thead>
                         <tr>
                             <th>Concepto</th>
-                            <th>Monto Principal</th>
-                            <th>Saldo Actual</th>
-                            <th>Fecha Registro</th>
+                            <th>Monto</th>
+                            <th>Saldo</th>
                             <th>Estado</th>
                             <th>Acciones</th>
                         </tr>
                     </thead>
-                    <tbody id="debts-body">
-                        <!-- JS Llenará esto -->
-                    </tbody>
+                    <tbody id="debts-body"></tbody>
                 </table>
             </div>
             <div id="debts-empty" class="empty-state">
                 <svg class="empty-icon" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"></path></svg>
-                <p>No se encontraron registros de deudas.</p>
+                <p>No hay registros.</p>
             </div>
         </section>
 
         <!-- 🅲 VISTA: PAGOS -->
         <section id="view-payments" class="view-section">
-            <h1 class="page-title">Registro de Transacciones de Pago</h1>
-            
-            <div class="card" style="max-width: 600px; margin-bottom: 2rem;">
+            <h1 class="page-title">Registrar Pagos</h1>
+            <div class="card" id="card-payment-form" style="max-width: 600px; margin-bottom: 2rem;">
                 <form id="form-payment">
                     <div class="form-group">
-                        <label class="form-label">Deuda Aplicable</label>
-                        <select id="payment-debt-select" class="form-select" required>
-                            <!-- JS Llenará esto -->
-                        </select>
+                        <label class="form-label">Deuda</label>
+                        <select id="payment-debt-select" class="form-select" required></select>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Monto de la Transacción (USD)</label>
+                        <label class="form-label">Monto (USD)</label>
                         <input type="number" id="payment-amount" class="form-input" placeholder="0.00" min="0.01" step="0.01" required>
                     </div>
-                    <div class="form-group">
-                        <label class="form-label">Referencia / Código de Pago</label>
-                        <input type="text" id="payment-note" class="form-input" placeholder="Ej. Transferencia 1234, Pago Parcial">
-                    </div>
-                    <button type="submit" class="btn btn-primary">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                        Confirmar Pago
-                    </button>
+                    <button type="submit" class="btn btn-primary" id="btn-save-payment">Aplicar Pago</button>
                 </form>
             </div>
-
-            <h2 style="font-size: 1.2rem; font-weight: 600; margin-bottom: 1rem; color: var(--text-main);">Detalle de Transacciones</h2>
             <div class="table-container">
                 <table id="table-payments">
-                    <thead>
-                        <tr>
-                            <th>Deuda</th>
-                            <th>Monto Pagado</th>
-                            <th>Referencia</th>
-                            <th>Fecha Aplicación</th>
-                        </tr>
-                    </thead>
-                    <tbody id="payments-body">
-                        <!-- JS Llenará esto -->
-                    </tbody>
+                    <thead><tr><th>Deuda</th><th>Monto</th><th>Fecha</th></tr></thead>
+                    <tbody id="payments-body"></tbody>
                 </table>
             </div>
-            <div id="payments-empty" class="empty-state">
-                <p>Aún no se han registrado transacciones de pago.</p>
-            </div>
+            <div id="payments-empty" class="empty-state"><p>Sin pagos registrados.</p></div>
         </section>
 
     </main>
 
-    <!-- Contenedor de Toasts -->
-    <div id="toast-container"></div>
-    
-    <!-- MODAL DE CONFIRMACIÓN -->
-    <div id="delete-modal" class="modal-backdrop">
-        <div class="modal-content">
-            <div class="modal-title">Confirmación de Eliminación</div>
-            <div class="modal-body">
-                <p>¿Está seguro de que desea eliminar la deuda "<span id="modal-debt-concept" style="font-weight: 700;"></span>"? Esta acción es irreversible y también borrará todos sus pagos asociados.</p>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="closeDeleteModal()">Cancelar</button>
-                <button class="btn btn-danger" id="modal-confirm-delete">Eliminar Permanentemente</button>
-            </div>
+    <!-- 🎓 Tutorial Overlay Card (Se convierte en panel en PC) -->
+    <div id="tutorial-card">
+        <div class="tutorial-header">
+            <span class="tutorial-title">🎓 Guía Paso a Paso</span>
+            <span class="tutorial-progress" id="tutorial-step-count">1/6</span>
+        </div>
+        <div class="tutorial-text" id="tutorial-text">
+            Bienvenido al tutorial.
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar" id="tutorial-progress-bar"></div>
+        </div>
+        <div style="margin-top: 15px;" class="tutorial-actions">
+            <button class="btn-tutorial-exit" onclick="confirmExitTutorial()">Salir del Tutorial</button>
+            <button class="btn-tutorial-next" id="btn-tutorial-next" onclick="nextTutorialStep()">Siguiente</button>
         </div>
     </div>
 
+    <!-- Container Toasts -->
+    <div id="toast-container"></div>
+    
+    <!-- Modal Genérico -->
+    <div id="generic-modal" class="modal-backdrop">
+        <div class="modal-content">
+            <div class="modal-title" id="modal-title">Título</div>
+            <div class="modal-body" id="modal-body">Cuerpo</div>
+            <div class="modal-footer" id="modal-footer"></div>
+        </div>
+    </div>
 
     <script>
         /* * ==========================================
-         * 🧠 LÓGICA DE LA APLICACIÓN
+         * 🧠 LÓGICA CORE (DATA & STATE)
          * ==========================================
          */
+        
+        let isTutorialMode = false;
+        let currentTutorialStep = 0;
+        let debts = [];
+        let payments = [];
 
-        // --- Estado Inicial ---
-        let debts = JSON.parse(localStorage.getItem('finDeuda_debts')) || [];
-        let payments = JSON.parse(localStorage.getItem('finDeuda_payments')) || [];
-        let debtToDeleteId = null; // Para manejar el estado del modal
+        const REAL_DEBTS_KEY = 'finDeuda_debts';
+        const REAL_PAYMENTS_KEY = 'finDeuda_payments';
+        const TUTORIAL_DEBTS_KEY = 'tutorial_debts';
+        const TUTORIAL_PAYMENTS_KEY = 'tutorial_payments';
 
-        // --- Selectores Globales ---
+        function loadData() {
+            const dKey = isTutorialMode ? TUTORIAL_DEBTS_KEY : REAL_DEBTS_KEY;
+            const pKey = isTutorialMode ? TUTORIAL_PAYMENTS_KEY : REAL_PAYMENTS_KEY;
+            
+            debts = JSON.parse(localStorage.getItem(dKey)) || [];
+            payments = JSON.parse(localStorage.getItem(pKey)) || [];
+            
+            refreshUI();
+        }
+
+        function saveData() {
+            const dKey = isTutorialMode ? TUTORIAL_DEBTS_KEY : REAL_DEBTS_KEY;
+            const pKey = isTutorialMode ? TUTORIAL_PAYMENTS_KEY : REAL_PAYMENTS_KEY;
+            
+            localStorage.setItem(dKey, JSON.stringify(debts));
+            localStorage.setItem(pKey, JSON.stringify(payments));
+        }
+
+        const formatMoney = (amount) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+        const generateId = () => '_' + Math.random().toString(36).substr(2, 9);
+        const showToast = (msg, type = 'success') => {
+            const div = document.createElement('div');
+            div.className = `toast ${type}`;
+            div.innerHTML = `<div style="font-weight:700">${type==='success'?'Info':'Error'}</div><div>${msg}</div>`;
+            document.getElementById('toast-container').appendChild(div);
+            setTimeout(() => { div.style.opacity='0'; setTimeout(()=>div.remove(),300); }, 3000);
+        };
+
         const sidebar = document.getElementById('sidebar');
         const overlay = document.querySelector('.overlay');
-        const deleteModal = document.getElementById('delete-modal');
-        const modalConfirmBtn = document.getElementById('modal-confirm-delete');
-        
-        // --- Funciones de Utilidad ---
-        const formatMoney = (amount) => {
-            // Asegura 2 decimales y formato monetario
-            return new Intl.NumberFormat('es-US', { style: 'currency', currency: 'USD' }).format(amount);
-        };
 
-        const formatDate = (dateString) => {
-            const options = { year: 'numeric', month: 'short', day: 'numeric' };
-            return new Date(dateString).toLocaleDateString('es-ES', options);
-        };
-
-        const generateId = () => '_' + Math.random().toString(36).substr(2, 9);
-
-        const saveToLocal = () => {
-            localStorage.setItem('finDeuda_debts', JSON.stringify(debts));
-            localStorage.setItem('finDeuda_payments', JSON.stringify(payments));
-        };
-
-        const showToast = (message, type = 'success') => {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            toast.className = `toast ${type}`;
-            toast.innerHTML = `
-                <div style="font-weight:700">${type === 'success' ? 'Éxito' : 'Error'}</div>
-                <div>${message}</div>
-            `;
-            container.appendChild(toast);
-            
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                setTimeout(() => toast.remove(), 200);
-            }, 3000);
-        };
-
-        // --- Navegación ---
-        const toggleSidebar = () => {
+        function toggleSidebar() {
             sidebar.classList.toggle('active');
             overlay.classList.toggle('active');
-        };
+        }
 
-        const showView = (viewName) => {
-            // Ocultar todas las secciones y actualizar navegación
+        function showView(viewName) {
             document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
             
-            // Mostrar la seleccionada
             document.getElementById(`view-${viewName}`).classList.add('active');
             document.getElementById(`nav-${viewName}`).classList.add('active');
 
-            // Cerrar menú móvil si está abierto
-            if (window.innerWidth <= 768) {
-                sidebar.classList.remove('active');
-                overlay.classList.remove('active');
+            if(window.innerWidth <= 768 || (window.innerWidth >= 1024 && isTutorialMode)) { 
+                sidebar.classList.remove('active'); 
+                overlay.classList.remove('active'); 
             }
 
-            // Recargar datos para vistas dinámicas
-            if (viewName === 'history') renderDebtsTable();
-            if (viewName === 'payments') {
-                renderDebtSelect();
-                renderPaymentsTable();
-            }
-        };
+            if(viewName === 'payments') renderDebtSelect();
+        }
 
-        // --- Lógica Sección A: Registrar Deuda ---
+        function refreshUI() {
+            renderDebtsTable();
+            renderPaymentsTable();
+            renderDebtSelect();
+        }
+
         document.getElementById('form-debt').addEventListener('submit', (e) => {
             e.preventDefault();
+            if(isTutorialMode && currentTutorialStep === 1) setTimeout(() => nextTutorialStep(), 500);
+
             const concept = document.getElementById('debt-concept').value;
             const amount = parseFloat(document.getElementById('debt-amount').value);
 
-            const newDebt = {
+            debts.push({
                 id: generateId(),
                 concept,
                 initialAmount: amount,
                 currentBalance: amount,
-                date: new Date().toISOString(),
                 status: 'active'
-            };
-
-            debts.push(newDebt);
-            saveToLocal();
-            
-            showToast('Nueva obligación registrada en el sistema.');
+            });
+            saveData();
+            showToast(isTutorialMode ? 'Deuda de prueba registrada' : 'Deuda registrada');
             document.getElementById('form-debt').reset();
+            refreshUI();
         });
-
-        // --- Lógica Sección B: Historial (Renderizado) ---
-        const renderDebtsTable = () => {
-            const tbody = document.getElementById('debts-body');
-            const emptyState = document.getElementById('debts-empty');
-            tbody.innerHTML = '';
-
-            if (debts.length === 0) {
-                document.querySelector('.table-container').style.display = 'none';
-                emptyState.style.display = 'block';
-                return;
-            }
-            document.querySelector('.table-container').style.display = 'block';
-            emptyState.style.display = 'none';
-
-            debts.forEach(debt => {
-                const tr = document.createElement('tr');
-                const isPaid = debt.currentBalance <= 0;
-                const statusText = isPaid ? 'LIQUIDADA' : 'ACTIVA';
-                const statusClass = isPaid ? 'badge-paid' : 'badge-active';
-                
-                tr.innerHTML = `
-                    <td data-label="Concepto">
-                        <div style="font-weight: 600;">${debt.concept}</div>
-                    </td>
-                    <td data-label="Monto Principal">${formatMoney(debt.initialAmount)}</td>
-                    <td data-label="Saldo Actual">
-                        <span class="balance-highlight" style="color: ${isPaid ? 'var(--success)' : 'var(--primary)'}">
-                            ${formatMoney(debt.currentBalance)}
-                        </span>
-                    </td>
-                    <td data-label="Fecha Registro" style="color: var(--text-light);">${formatDate(debt.date)}</td>
-                    <td data-label="Estado">
-                        <span class="badge ${statusClass}">
-                            ${statusText}
-                        </span>
-                    </td>
-                    <td data-label="Acciones">
-                        <button class="btn-action btn-delete" onclick="openDeleteModal('${debt.id}', '${debt.concept}')" title="Eliminar Obligación">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                        </button>
-                    </td>
-                `;
-                tbody.appendChild(tr);
-            });
-        };
-        
-        // --- Modal y Eliminación ---
-        const openDeleteModal = (id, concept) => {
-            debtToDeleteId = id;
-            document.getElementById('modal-debt-concept').textContent = concept;
-            deleteModal.classList.add('active');
-        };
-
-        const closeDeleteModal = () => {
-            debtToDeleteId = null;
-            deleteModal.classList.remove('active');
-        };
-
-        modalConfirmBtn.addEventListener('click', () => {
-            if (debtToDeleteId) {
-                debts = debts.filter(d => d.id !== debtToDeleteId);
-                payments = payments.filter(p => p.debtId !== debtToDeleteId); // Limpiar pagos
-                saveToLocal();
-                renderDebtsTable(); // Actualizar historial
-                renderDebtSelect(); // Actualizar selector de pagos
-                renderPaymentsTable(); // Actualizar tabla de pagos
-                showToast('Deuda y transacciones asociadas eliminadas.', 'success');
-            }
-            closeDeleteModal();
-        });
-
-
-        // --- Lógica Sección C: Pagos (Renderizado y Formulario) ---
-        const renderDebtSelect = () => {
-            const select = document.getElementById('payment-debt-select');
-            select.innerHTML = '<option value="">-- Seleccione una Obligación --</option>';
-            
-            // Solo mostrar deudas con saldo > 0
-            const activeDebts = debts.filter(d => d.currentBalance > 0);
-            
-            if (activeDebts.length === 0) {
-                const option = document.createElement('option');
-                option.text = "¡Todas las deudas liquidadas!";
-                select.appendChild(option);
-                select.disabled = true;
-                document.getElementById('payment-amount').disabled = true;
-                return;
-            }
-            
-            select.disabled = false;
-            document.getElementById('payment-amount').disabled = false;
-
-            activeDebts.forEach(debt => {
-                const option = document.createElement('option');
-                option.value = debt.id;
-                option.text = `${debt.concept} (Saldo: ${formatMoney(debt.currentBalance)})`;
-                select.appendChild(option);
-            });
-        };
 
         document.getElementById('form-payment').addEventListener('submit', (e) => {
             e.preventDefault();
+            if(isTutorialMode && currentTutorialStep === 3) setTimeout(() => nextTutorialStep(), 500);
+
             const debtId = document.getElementById('payment-debt-select').value;
             const amount = parseFloat(document.getElementById('payment-amount').value);
-            const note = document.getElementById('payment-note').value;
-
-            if (!debtId) {
-                showToast('Selecciona una deuda para aplicar el pago.', 'error');
-                return;
-            }
-
-            const debtIndex = debts.findIndex(d => d.id === debtId);
-            const debt = debts[debtIndex];
-
-            if (amount > debt.currentBalance) {
-                showToast(`Pago excede el saldo pendiente (${formatMoney(debt.currentBalance)})`, 'error');
-                return;
-            }
-
-            // Registrar y aplicar pago
-            const newPayment = {
-                id: generateId(),
-                debtId,
-                debtConcept: debt.concept, 
-                amount,
-                note,
-                date: new Date().toISOString()
-            };
+            
+            const debt = debts.find(d => d.id === debtId);
+            if(amount > debt.currentBalance) return showToast('El pago excede el saldo', 'error');
 
             debt.currentBalance -= amount;
-            // Corrección de punto flotante
             debt.currentBalance = Math.round(debt.currentBalance * 100) / 100;
+            if(debt.currentBalance <= 0) { debt.currentBalance = 0; debt.status = 'paid'; }
 
-            if (debt.currentBalance <= 0) {
-                debt.currentBalance = 0;
-                debt.status = 'paid';
-                showToast('¡Deuda Liquidada! Transacción finalizada.', 'success');
-            } else {
-                showToast('Pago aplicado correctamente. Saldo actualizado.', 'success');
-            }
-
-            payments.push(newPayment);
-            saveToLocal(); 
-
+            payments.push({
+                id: generateId(),
+                debtId,
+                debtConcept: debt.concept,
+                amount,
+                date: new Date().toISOString()
+            });
+            
+            saveData();
+            showToast('Pago aplicado');
             document.getElementById('form-payment').reset();
-            renderDebtSelect(); 
-            renderPaymentsTable();
-            renderDebtsTable(); // Refrescar historial por si se liquidó la deuda
+            refreshUI();
         });
 
-        const renderPaymentsTable = () => {
-            const tbody = document.getElementById('payments-body');
-            const emptyState = document.getElementById('payments-empty');
+        function renderDebtsTable() {
+            const tbody = document.getElementById('debts-body');
+            const empty = document.getElementById('debts-empty');
             tbody.innerHTML = '';
+            
+            if(debts.length === 0) { empty.style.display='block'; document.getElementById('table-history-container').style.display='none'; return; }
+            empty.style.display='none';
+            document.getElementById('table-history-container').style.display='block';
 
-            const sortedPayments = [...payments].sort((a, b) => new Date(b.date) - new Date(a.date));
-
-            if (sortedPayments.length === 0) {
-                document.querySelector('#view-payments .table-container').style.display = 'none';
-                emptyState.style.display = 'block';
-                return;
-            }
-            document.querySelector('#view-payments .table-container').style.display = 'block';
-            emptyState.style.display = 'none';
-
-            sortedPayments.forEach(pay => {
+            debts.forEach(d => {
                 const tr = document.createElement('tr');
+                const isPaid = d.currentBalance <= 0;
                 tr.innerHTML = `
-                    <td data-label="Deuda">${pay.debtConcept}</td>
-                    <td data-label="Monto" style="color: var(--success); font-weight:600;">-${formatMoney(pay.amount)}</td>
-                    <td data-label="Referencia" style="color: var(--text-light);">${pay.note || '-'}</td>
-                    <td data-label="Fecha Aplicación" style="color: var(--text-light);">${formatDate(pay.date)}</td>
+                    <td data-label="Concepto"><b>${d.concept}</b></td>
+                    <td data-label="Monto">${formatMoney(d.initialAmount)}</td>
+                    <td data-label="Saldo"><span class="balance-highlight" style="color:${isPaid?'var(--success)':'var(--primary)'}">${formatMoney(d.currentBalance)}</span></td>
+                    <td data-label="Estado"><span class="badge ${isPaid?'badge-paid':'badge-active'}">${isPaid?'LIQUIDADA':'ACTIVA'}</span></td>
+                    <td data-label="Acciones"><button class="btn-action btn-delete" onclick="deleteItem('${d.id}')">🗑️</button></td>
                 `;
                 tbody.appendChild(tr);
             });
-        };
+        }
 
-        // Inicialización
+        function renderPaymentsTable() {
+            const tbody = document.getElementById('payments-body');
+            tbody.innerHTML = '';
+            const list = [...payments].reverse();
+            if(list.length === 0) { document.getElementById('payments-empty').style.display='block'; return; }
+            document.getElementById('payments-empty').style.display='none';
+            
+            list.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td data-label="Deuda">${p.debtConcept}</td>
+                    <td data-label="Monto" style="color:var(--success)">-${formatMoney(p.amount)}</td>
+                    <td data-label="Fecha" style="color:var(--text-light)">${new Date(p.date).toLocaleDateString()}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderDebtSelect() {
+            const sel = document.getElementById('payment-debt-select');
+            sel.innerHTML = '<option value="">-- Seleccionar --</option>';
+            debts.filter(d => d.currentBalance > 0).forEach(d => {
+                const opt = document.createElement('option');
+                opt.value = d.id;
+                opt.text = `${d.concept} ($${d.currentBalance})`;
+                sel.appendChild(opt);
+            });
+        }
+        
+        function deleteItem(id) {
+            if(!confirm('¿Eliminar registro?')) return;
+            debts = debts.filter(d => d.id !== id);
+            saveData();
+            refreshUI();
+        }
+
+        const tutorialData = [
+            { step: 0, title: "👋 Bienvenido", text: "Esta herramienta te ayudará a llevar un registro preciso. En este tutorial aprenderás lo básico sin arriesgar tus datos reales.", view: "register", highlight: null, allowNext: true },
+            { step: 1, title: "📝 Registra tu deuda", text: "Llena el formulario. Ejemplo: 'Préstamo Auto' por $5000. Presiona 'Registrar' para continuar.", view: "register", highlight: "card-register-form", allowNext: false },
+            { step: 2, title: "📊 Revisa historial", text: "Naveguemos al Historial. Aquí verás todas tus obligaciones y su estado.", view: "history", highlight: "table-history-container", allowNext: true },
+            { step: 3, title: "💰 Realiza un abono", text: "Vamos a 'Pagos'. Selecciona la deuda creada y abona $1000. Presiona 'Aplicar Pago'.", view: "payments", highlight: "card-payment-form", allowNext: false },
+            { step: 4, title: "📉 Efecto en finanzas", text: "Tu pago quedó registrado. El saldo ha disminuido. La meta es llegar a $0 para 'LIQUIDADA'.", view: "payments", highlight: "table-payments", allowNext: true },
+            { step: 5, title: "🎉 ¡Estás listo!", text: "Has completado el flujo básico. Ahora puedes salir y usar la herramienta con datos reales.", view: "register", highlight: null, allowNext: true, final: true }
+        ];
+
+        function openTutorialPrompt() {
+            const modal = document.getElementById('generic-modal');
+            document.getElementById('modal-title').innerText = "Modo Tutorial";
+            document.getElementById('modal-body').innerText = "¿Deseas iniciar un tutorial guiado para aprender a usar la herramienta? Entrarás en un modo de práctica y tus datos reales estarán seguros.";
+            document.getElementById('modal-footer').innerHTML = `<button class="btn btn-secondary" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" onclick="startTutorial()">Sí, iniciar tutorial</button>`;
+            modal.classList.add('active');
+        }
+
+        function closeModal() { document.getElementById('generic-modal').classList.remove('active'); }
+
+        function startTutorial() {
+            closeModal();
+            isTutorialMode = true;
+            currentTutorialStep = 0;
+            document.body.classList.add('tutorial-active');
+            document.getElementById('tutorial-card').style.display = 'flex'; // Flex para alinear contenidos
+            localStorage.removeItem(TUTORIAL_DEBTS_KEY);
+            localStorage.removeItem(TUTORIAL_PAYMENTS_KEY);
+            loadData();
+            renderTutorialStep();
+        }
+
+        function renderTutorialStep() {
+            const stepData = tutorialData[currentTutorialStep];
+            document.getElementById('tutorial-step-count').innerText = `${stepData.step + 1}/${tutorialData.length}`;
+            document.querySelector('.tutorial-title').innerText = stepData.title;
+            document.getElementById('tutorial-text').innerText = stepData.text;
+            const progressPct = ((stepData.step + 1) / tutorialData.length) * 100;
+            document.getElementById('tutorial-progress-bar').style.width = `${progressPct}%`;
+            
+            const nextBtn = document.getElementById('btn-tutorial-next');
+            if(stepData.final) {
+                nextBtn.innerText = "Finalizar Tutorial";
+                nextBtn.onclick = exitTutorial;
+            } else {
+                nextBtn.innerText = "Siguiente";
+                nextBtn.onclick = nextTutorialStep;
+                nextBtn.style.display = stepData.allowNext ? 'block' : 'none';
+            }
+
+            if(stepData.view) showView(stepData.view);
+
+            document.querySelectorAll('.tutorial-highlight').forEach(el => el.classList.remove('tutorial-highlight'));
+            if(stepData.highlight) {
+                const el = document.getElementById(stepData.highlight);
+                if(el) {
+                    el.classList.add('tutorial-highlight');
+                    el.scrollIntoView({behavior: 'smooth', block: 'center'});
+                }
+            }
+        }
+
+        function nextTutorialStep() {
+            if(currentTutorialStep < tutorialData.length - 1) {
+                currentTutorialStep++;
+                renderTutorialStep();
+            }
+        }
+
+        function confirmExitTutorial() {
+            const modal = document.getElementById('generic-modal');
+            document.getElementById('modal-title').innerText = "⚠️ ¿Salir del Tutorial?";
+            document.getElementById('modal-title').style.color = "var(--danger)";
+            document.getElementById('modal-body').innerText = "Si sales ahora, perderás el progreso y los datos de prueba.";
+            document.getElementById('modal-footer').innerHTML = `<button class="btn btn-secondary" onclick="closeModal()">Continuar</button><button class="btn btn-danger" onclick="exitTutorial()">Salir</button>`;
+            modal.classList.add('active');
+        }
+
+        function exitTutorial() {
+            closeModal();
+            isTutorialMode = false;
+            document.body.classList.remove('tutorial-active');
+            document.getElementById('tutorial-card').style.display = 'none';
+            document.querySelectorAll('.tutorial-highlight').forEach(el => el.classList.remove('tutorial-highlight'));
+            localStorage.removeItem(TUTORIAL_DEBTS_KEY);
+            localStorage.removeItem(TUTORIAL_PAYMENTS_KEY);
+            loadData();
+            showView('register');
+            showToast('Modo normal restaurado.');
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
-            // Cargar vista de registro por defecto
+            loadData();
             showView('register');
         });
 
