@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Deudas Corporativo</title>
+    <style>
+        /* * ==========================================
+         * 🎨 VARIABLES & RESET (ESTILO CORPORATIVO/ERP)
+         * ==========================================
+         */
+        :root {
+            /* Paleta de Colores Sobria y Profesional */
+            --primary: #2563EB; /* Azul Corporativo */
+            --primary-light: #BFDBFE; /* Fondo para hover/activos */
+            --background: #F8FAFC; /* Gris muy claro (Fondo de panel) */
+            --surface: #FFFFFF;
+            --text-main: #1E293B; /* Azul Grisáceo Oscuro */
+            --text-light: #64748B; /* Gris medio para subtítulos */
+            --success: #10B981;
+            --danger: #EF4444;
+            --border: #E2E8F0; /* Borde gris claro */
+            
+            /* Sombras suaves y planas */
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+            
+            /* Bordes y Transiciones */
+            --radius-lg: 12px;
+            --radius-sm: 8px;
+            --transition: all 0.2s ease-in-out;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--background); 
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        /* * ==========================================
+         * 🧭 SIDEBAR / NAVEGACIÓN
+         * ==========================================
+         */
+        .sidebar {
+            width: 260px;
+            background: var(--surface);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding: 2rem 1.5rem;
+            box-shadow: var(--shadow-sm);
+            z-index: 50;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 2.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            color: var(--text-light);
+            font-weight: 500;
+            transition: var(--transition);
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .nav-btn:hover {
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .nav-btn.active {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .nav-btn.active:hover {
+            color: white; /* Evitar que el hover en el activo cambie el color del texto */
+        }
+
+        .nav-icon {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        /* Título de sección en sidebar */
+        .nav-section-title {
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+            margin-top: 1.5rem;
+            padding-left: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+        }
+
+        /* * ==========================================
+         * 📱 MÓVIL / RESPONSIVE
+         * ==========================================
+         */
+        .mobile-header {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: var(--surface);
+            box-shadow: var(--shadow-sm);
+            z-index: 40;
+            padding: 0 1rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .menu-btn {
+            background: var(--primary-light);
+            color: var(--primary);
+            border: none;
+            cursor: pointer;
+            width: 44px; /* Botones más grandes para touch */
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+        
+        .menu-btn:active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(2px);
+            z-index: 45;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.active {
+                transform: translateX(0);
+                box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+            }
+            .mobile-header {
+                display: flex;
+            }
+            main {
+                margin-left: 0 !important;
+                padding-top: 75px !important;
+                padding: 1rem !important;
+            }
+        }
+
+        /* * ==========================================
+         * 🖥️ CONTENIDO PRINCIPAL
+         * ==========================================
+         */
+        main {
+            flex: 1;
+            margin-left: 260px; /* Ajuste al ancho del sidebar */
+            padding: 2rem;
+            max-width: 1400px;
+            width: 100%;
+            transition: margin-left 0.3s ease-in-out;
+        }
+
+        .page-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            color: var(--text-main);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        /* Vistas (SPA Behavior) */
+        .view-section {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+        
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* * ==========================================
+         * 📦 COMPONENTES (CARDS, FORM, TABLAS)
+         * ==========================================
+         */
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            font-size: 1rem;
+            transition: var(--transition);
+            outline: none;
+            font-family: inherit;
+        }
+
+        .form-input:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 20px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1rem;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: var(--shadow-sm);
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background-color: #1D58D8;
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        /* Estilos de Tabla */
+        .table-container {
+            overflow-x: auto;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px;
+            background: #F1F5F9; /* Gris muy claro para header */
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-main);
+            font-size: 0.95rem;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Estados y Badges */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .badge-active { background: #E0F2FE; color: #0284C7; } /* Azul claro de alerta */
+        .badge-paid { background: #D1FAE5; color: var(--success); } /* Verde éxito */
+
+        .balance-highlight {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.05rem;
+        }
+
+        .btn-action {
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            margin-right: 4px;
+            transition: var(--transition);
+            opacity: 0.8;
+        }
+
+        .btn-action:hover { opacity: 1; transform: translateY(-1px); }
+
+        .btn-delete { background: #FEE2E2; color: var(--danger); }
+        .btn-delete svg { width: 18px; height: 18px; }
+
+
+        /* * ==========================================
+         * 📱 MOBILE-FIRST: CONVERSIÓN DE TABLA A CARDS
+         * ==========================================
+         */
+        @media (max-width: 768px) {
+            .table-container {
+                border: none;
+                background: transparent;
+                box-shadow: none;
+            }
+
+            table, thead, tbody, th, td, tr {
+                display: block;
+                width: 100%;
+            }
+
+            /* Ocultar encabezados de tabla de escritorio */
+            thead {
+                display: none;
+            }
+
+            /* Cada fila se convierte en una tarjeta */
+            tr {
+                background: var(--surface);
+                border-radius: var(--radius-lg);
+                margin-bottom: 1rem;
+                padding: 1rem;
+                box-shadow: var(--shadow-md);
+                border: 1px solid var(--border);
+            }
+
+            td {
+                /* Asegurar que cada celda tome su propia línea */
+                border: none;
+                padding: 8px 0;
+                text-align: right;
+                position: relative;
+                padding-left: 50%; /* Espacio para la etiqueta */
+            }
+
+            td::before {
+                /* Generar la etiqueta del encabezado de columna */
+                content: attr(data-label);
+                position: absolute;
+                left: 0;
+                width: 45%;
+                padding-right: 10px;
+                white-space: nowrap;
+                text-align: left;
+                font-weight: 600;
+                color: var(--text-main);
+                font-size: 0.9rem;
+            }
+            
+            /* Ajuste específico para el saldo */
+            td:nth-of-type(3) .balance-highlight {
+                font-size: 1.15rem;
+            }
+            
+            /* Ajuste para el contenedor de acciones */
+            #debts-body td:last-of-type, #payments-body td:last-of-type {
+                text-align: center;
+                margin-top: 1rem;
+                padding-top: 1rem;
+                border-top: 1px solid var(--border);
+            }
+        }
+
+
+        /* * ==========================================
+         * 🔔 TOAST & MODAL
+         * ==========================================
+         */
+        #toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: white;
+            padding: 14px 18px;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-md);
+            border-left: 4px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease-out forwards;
+            min-width: 250px;
+            font-size: 0.95rem;
+        }
+
+        .toast.success { border-color: var(--success); }
+        .toast.error { border-color: var(--danger); }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(100%); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* MODAL ESTRUCTURA */
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 90;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease-out;
+        }
+        
+        .modal-backdrop.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-50px);
+            transition: transform 0.3s ease-out;
+        }
+
+        .modal-backdrop.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--danger);
+            margin-bottom: 1rem;
+        }
+
+        .modal-body {
+            color: var(--text-light);
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .btn-secondary {
+            background: var(--border);
+            color: var(--text-main);
+            width: auto;
+        }
+        .btn-secondary:hover {
+            background: #CCD7E2;
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            width: auto;
+        }
+        .btn-danger:hover {
+            background: #C53030;
+        }
+
+        /* Estados vacíos */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-light);
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            margin-top: 1rem;
+            border: 1px dashed var(--border);
+        }
+        .empty-state p {
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        .empty-icon {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 0.5rem;
+            opacity: 0.2;
+            color: var(--text-light);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 📱 Header Móvil -->
+    <header class="mobile-header">
+        <div class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2" />
+                <line x1="2" y1="10" x2="22" y2="10" />
+            </svg>
+            Panel
+        </div>
+        <button class="menu-btn" onclick="toggleSidebar()">
+            <!-- Icono Hamburguesa SVG -->
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+        </button>
+    </header>
+
+    <!-- Overlay para móvil -->
+    <div class="overlay" onclick="toggleSidebar()"></div>
+
+    <!-- 🧭 Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="logo">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2" />
+                <line x1="2" y1="10" x2="22" y2="10" />
+            </svg>
+            Admin Deudas
+        </div>
+
+        <div class="nav-section-title">MENÚ PRINCIPAL</div>
+        <ul class="nav-links">
+            <li>
+                <button class="nav-btn active" onclick="showView('register')" id="nav-register">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                    Registrar Deuda
+                </button>
+            </li>
+            <li>
+                <button class="nav-btn" onclick="showView('history')" id="nav-history">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    Historial de Deudas
+                </button>
+            </li>
+            <li>
+                <button class="nav-btn" onclick="showView('payments')" id="nav-payments">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/><line x1="7" y1="15" x2="9" y2="15"/></svg>
+                    Registro de Pagos
+                </button>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- 🖥️ Contenido Principal -->
+    <main>
+
+        <!-- 🅰️ VISTA: REGISTRAR DEUDA -->
+        <section id="view-register" class="view-section active">
+            <h1 class="page-title">Módulo de Registro de Obligaciones</h1>
+            <div class="card" style="max-width: 600px;">
+                <form id="form-debt">
+                    <div class="form-group">
+                        <label class="form-label">Concepto / Acreedor</label>
+                        <input type="text" id="debt-concept" class="form-input" placeholder="Ej. Préstamo Hipotecario, Proveedor Z" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Monto Principal (USD)</label>
+                        <input type="number" id="debt-amount" class="form-input" placeholder="0.00" min="0.01" step="0.01" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                        Confirmar Registro
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 🅱️ VISTA: HISTORIAL -->
+        <section id="view-history" class="view-section">
+            <h1 class="page-title">Historial y Saldos Pendientes</h1>
+            <div class="table-container">
+                <table id="table-debts">
+                    <thead>
+                        <tr>
+                            <th>Concepto</th>
+                            <th>Monto Principal</th>
+                            <th>Saldo Actual</th>
+                            <th>Fecha Registro</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="debts-body">
+                        <!-- JS Llenará esto -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="debts-empty" class="empty-state">
+                <svg class="empty-icon" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"></path></svg>
+                <p>No se encontraron registros de deudas.</p>
+            </div>
+        </section>
+
+        <!-- 🅲 VISTA: PAGOS -->
+        <section id="view-payments" class="view-section">
+            <h1 class="page-title">Registro de Transacciones de Pago</h1>
+            
+            <div class="card" style="max-width: 600px; margin-bottom: 2rem;">
+                <form id="form-payment">
+                    <div class="form-group">
+                        <label class="form-label">Deuda Aplicable</label>
+                        <select id="payment-debt-select" class="form-select" required>
+                            <!-- JS Llenará esto -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Monto de la Transacción (USD)</label>
+                        <input type="number" id="payment-amount" class="form-input" placeholder="0.00" min="0.01" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Referencia / Código de Pago</label>
+                        <input type="text" id="payment-note" class="form-input" placeholder="Ej. Transferencia 1234, Pago Parcial">
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        Confirmar Pago
+                    </button>
+                </form>
+            </div>
+
+            <h2 style="font-size: 1.2rem; font-weight: 600; margin-bottom: 1rem; color: var(--text-main);">Detalle de Transacciones</h2>
+            <div class="table-container">
+                <table id="table-payments">
+                    <thead>
+                        <tr>
+                            <th>Deuda</th>
+                            <th>Monto Pagado</th>
+                            <th>Referencia</th>
+                            <th>Fecha Aplicación</th>
+                        </tr>
+                    </thead>
+                    <tbody id="payments-body">
+                        <!-- JS Llenará esto -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="payments-empty" class="empty-state">
+                <p>Aún no se han registrado transacciones de pago.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Contenedor de Toasts -->
+    <div id="toast-container"></div>
+    
+    <!-- MODAL DE CONFIRMACIÓN -->
+    <div id="delete-modal" class="modal-backdrop">
+        <div class="modal-content">
+            <div class="modal-title">Confirmación de Eliminación</div>
+            <div class="modal-body">
+                <p>¿Está seguro de que desea eliminar la deuda "<span id="modal-debt-concept" style="font-weight: 700;"></span>"? Esta acción es irreversible y también borrará todos sus pagos asociados.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeDeleteModal()">Cancelar</button>
+                <button class="btn btn-danger" id="modal-confirm-delete">Eliminar Permanentemente</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        /* * ==========================================
+         * 🧠 LÓGICA DE LA APLICACIÓN
+         * ==========================================
+         */
+
+        // --- Estado Inicial ---
+        let debts = JSON.parse(localStorage.getItem('finDeuda_debts')) || [];
+        let payments = JSON.parse(localStorage.getItem('finDeuda_payments')) || [];
+        let debtToDeleteId = null; // Para manejar el estado del modal
+
+        // --- Selectores Globales ---
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.querySelector('.overlay');
+        const deleteModal = document.getElementById('delete-modal');
+        const modalConfirmBtn = document.getElementById('modal-confirm-delete');
+        
+        // --- Funciones de Utilidad ---
+        const formatMoney = (amount) => {
+            // Asegura 2 decimales y formato monetario
+            return new Intl.NumberFormat('es-US', { style: 'currency', currency: 'USD' }).format(amount);
+        };
+
+        const formatDate = (dateString) => {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('es-ES', options);
+        };
+
+        const generateId = () => '_' + Math.random().toString(36).substr(2, 9);
+
+        const saveToLocal = () => {
+            localStorage.setItem('finDeuda_debts', JSON.stringify(debts));
+            localStorage.setItem('finDeuda_payments', JSON.stringify(payments));
+        };
+
+        const showToast = (message, type = 'success') => {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <div style="font-weight:700">${type === 'success' ? 'Éxito' : 'Error'}</div>
+                <div>${message}</div>
+            `;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 200);
+            }, 3000);
+        };
+
+        // --- Navegación ---
+        const toggleSidebar = () => {
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        };
+
+        const showView = (viewName) => {
+            // Ocultar todas las secciones y actualizar navegación
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            // Mostrar la seleccionada
+            document.getElementById(`view-${viewName}`).classList.add('active');
+            document.getElementById(`nav-${viewName}`).classList.add('active');
+
+            // Cerrar menú móvil si está abierto
+            if (window.innerWidth <= 768) {
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+            }
+
+            // Recargar datos para vistas dinámicas
+            if (viewName === 'history') renderDebtsTable();
+            if (viewName === 'payments') {
+                renderDebtSelect();
+                renderPaymentsTable();
+            }
+        };
+
+        // --- Lógica Sección A: Registrar Deuda ---
+        document.getElementById('form-debt').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const concept = document.getElementById('debt-concept').value;
+            const amount = parseFloat(document.getElementById('debt-amount').value);
+
+            const newDebt = {
+                id: generateId(),
+                concept,
+                initialAmount: amount,
+                currentBalance: amount,
+                date: new Date().toISOString(),
+                status: 'active'
+            };
+
+            debts.push(newDebt);
+            saveToLocal();
+            
+            showToast('Nueva obligación registrada en el sistema.');
+            document.getElementById('form-debt').reset();
+        });
+
+        // --- Lógica Sección B: Historial (Renderizado) ---
+        const renderDebtsTable = () => {
+            const tbody = document.getElementById('debts-body');
+            const emptyState = document.getElementById('debts-empty');
+            tbody.innerHTML = '';
+
+            if (debts.length === 0) {
+                document.querySelector('.table-container').style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+            document.querySelector('.table-container').style.display = 'block';
+            emptyState.style.display = 'none';
+
+            debts.forEach(debt => {
+                const tr = document.createElement('tr');
+                const isPaid = debt.currentBalance <= 0;
+                const statusText = isPaid ? 'LIQUIDADA' : 'ACTIVA';
+                const statusClass = isPaid ? 'badge-paid' : 'badge-active';
+                
+                tr.innerHTML = `
+                    <td data-label="Concepto">
+                        <div style="font-weight: 600;">${debt.concept}</div>
+                    </td>
+                    <td data-label="Monto Principal">${formatMoney(debt.initialAmount)}</td>
+                    <td data-label="Saldo Actual">
+                        <span class="balance-highlight" style="color: ${isPaid ? 'var(--success)' : 'var(--primary)'}">
+                            ${formatMoney(debt.currentBalance)}
+                        </span>
+                    </td>
+                    <td data-label="Fecha Registro" style="color: var(--text-light);">${formatDate(debt.date)}</td>
+                    <td data-label="Estado">
+                        <span class="badge ${statusClass}">
+                            ${statusText}
+                        </span>
+                    </td>
+                    <td data-label="Acciones">
+                        <button class="btn-action btn-delete" onclick="openDeleteModal('${debt.id}', '${debt.concept}')" title="Eliminar Obligación">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        };
+        
+        // --- Modal y Eliminación ---
+        const openDeleteModal = (id, concept) => {
+            debtToDeleteId = id;
+            document.getElementById('modal-debt-concept').textContent = concept;
+            deleteModal.classList.add('active');
+        };
+
+        const closeDeleteModal = () => {
+            debtToDeleteId = null;
+            deleteModal.classList.remove('active');
+        };
+
+        modalConfirmBtn.addEventListener('click', () => {
+            if (debtToDeleteId) {
+                debts = debts.filter(d => d.id !== debtToDeleteId);
+                payments = payments.filter(p => p.debtId !== debtToDeleteId); // Limpiar pagos
+                saveToLocal();
+                renderDebtsTable(); // Actualizar historial
+                renderDebtSelect(); // Actualizar selector de pagos
+                renderPaymentsTable(); // Actualizar tabla de pagos
+                showToast('Deuda y transacciones asociadas eliminadas.', 'success');
+            }
+            closeDeleteModal();
+        });
+
+
+        // --- Lógica Sección C: Pagos (Renderizado y Formulario) ---
+        const renderDebtSelect = () => {
+            const select = document.getElementById('payment-debt-select');
+            select.innerHTML = '<option value="">-- Seleccione una Obligación --</option>';
+            
+            // Solo mostrar deudas con saldo > 0
+            const activeDebts = debts.filter(d => d.currentBalance > 0);
+            
+            if (activeDebts.length === 0) {
+                const option = document.createElement('option');
+                option.text = "¡Todas las deudas liquidadas!";
+                select.appendChild(option);
+                select.disabled = true;
+                document.getElementById('payment-amount').disabled = true;
+                return;
+            }
+            
+            select.disabled = false;
+            document.getElementById('payment-amount').disabled = false;
+
+            activeDebts.forEach(debt => {
+                const option = document.createElement('option');
+                option.value = debt.id;
+                option.text = `${debt.concept} (Saldo: ${formatMoney(debt.currentBalance)})`;
+                select.appendChild(option);
+            });
+        };
+
+        document.getElementById('form-payment').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const debtId = document.getElementById('payment-debt-select').value;
+            const amount = parseFloat(document.getElementById('payment-amount').value);
+            const note = document.getElementById('payment-note').value;
+
+            if (!debtId) {
+                showToast('Selecciona una deuda para aplicar el pago.', 'error');
+                return;
+            }
+
+            const debtIndex = debts.findIndex(d => d.id === debtId);
+            const debt = debts[debtIndex];
+
+            if (amount > debt.currentBalance) {
+                showToast(`Pago excede el saldo pendiente (${formatMoney(debt.currentBalance)})`, 'error');
+                return;
+            }
+
+            // Registrar y aplicar pago
+            const newPayment = {
+                id: generateId(),
+                debtId,
+                debtConcept: debt.concept, 
+                amount,
+                note,
+                date: new Date().toISOString()
+            };
+
+            debt.currentBalance -= amount;
+            // Corrección de punto flotante
+            debt.currentBalance = Math.round(debt.currentBalance * 100) / 100;
+
+            if (debt.currentBalance <= 0) {
+                debt.currentBalance = 0;
+                debt.status = 'paid';
+                showToast('¡Deuda Liquidada! Transacción finalizada.', 'success');
+            } else {
+                showToast('Pago aplicado correctamente. Saldo actualizado.', 'success');
+            }
+
+            payments.push(newPayment);
+            saveToLocal(); 
+
+            document.getElementById('form-payment').reset();
+            renderDebtSelect(); 
+            renderPaymentsTable();
+            renderDebtsTable(); // Refrescar historial por si se liquidó la deuda
+        });
+
+        const renderPaymentsTable = () => {
+            const tbody = document.getElementById('payments-body');
+            const emptyState = document.getElementById('payments-empty');
+            tbody.innerHTML = '';
+
+            const sortedPayments = [...payments].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            if (sortedPayments.length === 0) {
+                document.querySelector('#view-payments .table-container').style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+            document.querySelector('#view-payments .table-container').style.display = 'block';
+            emptyState.style.display = 'none';
+
+            sortedPayments.forEach(pay => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td data-label="Deuda">${pay.debtConcept}</td>
+                    <td data-label="Monto" style="color: var(--success); font-weight:600;">-${formatMoney(pay.amount)}</td>
+                    <td data-label="Referencia" style="color: var(--text-light);">${pay.note || '-'}</td>
+                    <td data-label="Fecha Aplicación" style="color: var(--text-light);">${formatDate(pay.date)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        };
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', () => {
+            // Cargar vista de registro por defecto
+            showView('register');
+        });
+
+    </script>
+</body>
+</html>
